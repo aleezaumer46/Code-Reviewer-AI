@@ -113,9 +113,15 @@ def _fallback_review(code: str, language: str) -> Dict[str, Any]:
     }
 
 
-def _llm_response(code: str, file_name: str, language: str) -> Dict[str, Any]:
-    model = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
-    api_key = os.getenv("OPENAI_API_KEY")
+def _llm_response(
+    code: str,
+    file_name: str,
+    language: str,
+    api_key: str | None = None,
+    model: str | None = None,
+) -> Dict[str, Any]:
+    model = model or os.getenv("OPENAI_MODEL", "gpt-4o-mini")
+    api_key = api_key or os.getenv("OPENAI_API_KEY")
     if not api_key:
         return {}
 
@@ -178,7 +184,12 @@ Source code:
         return {}
 
 
-def analyze_code(code: str, file_name: str = "snippet.py") -> Dict[str, Any]:
+def analyze_code(
+    code: str,
+    file_name: str = "snippet.py",
+    api_key: str | None = None,
+    model: str | None = None,
+) -> Dict[str, Any]:
     if not code or not code.strip():
         return {
             "summary": "No code was supplied for review.",
@@ -189,9 +200,12 @@ def analyze_code(code: str, file_name: str = "snippet.py") -> Dict[str, Any]:
         }
 
     language = detect_language(file_name, code)
-    llm_result = _llm_response(code, file_name, language)
-    if llm_result:
-        return llm_result
+    try:
+        llm_result = _llm_response(code, file_name, language, api_key=api_key, model=model)
+        if llm_result:
+            return llm_result
+    except Exception:
+        pass
 
     return _fallback_review(code, language)
 

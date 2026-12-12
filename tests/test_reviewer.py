@@ -1,4 +1,4 @@
-from reviewer import analyze_code, render_review_markdown
+from reviewer import analyze_code, detect_language, render_review_markdown
 
 
 def test_analyze_code_returns_bug_report_for_python_snippet():
@@ -10,11 +10,32 @@ def test_analyze_code_returns_bug_report_for_python_snippet():
     print(result)
     '''
 
-    review = analyze_code(code, "sample.py")
+    review = analyze_code(code, "sample.py", api_key=None)
 
     assert review["language"] == "python"
     assert len(review["bugs"]) >= 1
     assert "divide" in review["optimized_code"] or "ZeroDivisionError" in review["summary"]
+
+
+def test_analyze_code_detects_unsafe_eval_and_input():
+    code = "x = input('val: ')\nprint(eval(x))"
+    review = analyze_code(code, "unsafe.py", api_key=None)
+
+    titles = [bug["title"] for bug in review["bugs"]]
+    assert "Unsafe dynamic execution" in titles
+    assert "Unvalidated external input" in titles
+
+
+def test_analyze_code_handles_empty_input():
+    review = analyze_code("   ", "empty.py", api_key=None)
+
+    assert review["bugs"][0]["title"] == "Empty input"
+    assert review["language"] == "python"
+
+
+def test_detect_language_by_extension_and_content():
+    assert detect_language("app.ts", "") == "typescript"
+    assert detect_language("", "const x = 42;") == "javascript"
 
 
 def test_render_review_markdown_contains_sections():

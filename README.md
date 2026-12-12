@@ -13,7 +13,6 @@ If you provide an OpenAI API key, it runs an LLM-based review; if not, it falls 
 ## What's inside
 
 - **Local fallback analyzer + optional OpenAI mode:** Flags common risks like division by zero, `eval()`/`exec()`, and unvalidated inputs even without an API key, or uses `gpt-4o-mini` / `gpt-4o` when `OPENAI_API_KEY` is set.
-- **1-click sample snippet:** Load a buggy Python example from the sidebar to see a review immediately.
 - **Readable output:** Formats the review summary, bug severity list, explanation, and refactored code block cleanly, with a raw JSON view underneath.
 
 ## Project layout

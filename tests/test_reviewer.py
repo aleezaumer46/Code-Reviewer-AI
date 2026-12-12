@@ -4,14 +4,13 @@ from reviewer import analyze_code, detect_language, render_review_markdown
 
 
 def test_analyze_code_returns_bug_report_for_python_snippet():
-    code = '''
-    def divide(a, b):
-        return a / b
+    code = """
+def divide(a, b):
+    return a / b
 
-    result = divide(10, 0)
-    print(result)
-    '''
-
+result = divide(10, 0)
+print(result)
+"""
     review = analyze_code(code, "sample.py", api_key=None)
 
     assert review["language"] == "python"
@@ -48,7 +47,6 @@ def test_render_review_markdown_contains_sections():
         "optimized_code": "def safe_divide(a, b):\n    if b == 0:\n        return None\n    return a / b\n",
         "language": "python",
     }
-
     markdown = render_review_markdown(review)
 
     assert "## Review Summary" in markdown
@@ -56,13 +54,11 @@ def test_render_review_markdown_contains_sections():
     assert "```python" in markdown
 
 
-def test_streamlit_ui_loads_sample_and_analyzes():
+def test_streamlit_ui_analyzes_user_code():
     at = AppTest.from_file("app.py").run(timeout=15)
     assert not at.exception
 
-    sample_btn = next(b for b in at.sidebar.button if "Load Sample Buggy Snippet" in b.label)
-    sample_btn.click().run(timeout=15)
-
+    at.text_area[0].input("def divide(a, b):\n    return a / b\n").run(timeout=15)
     analyze_btn = next(b for b in at.button if "Analyze Code" in b.label)
     analyze_btn.click().run(timeout=15)
     assert not at.exception

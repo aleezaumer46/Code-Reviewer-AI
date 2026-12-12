@@ -1,3 +1,5 @@
+from streamlit.testing.v1 import AppTest
+
 from reviewer import analyze_code, detect_language, render_review_markdown
 
 
@@ -52,3 +54,16 @@ def test_render_review_markdown_contains_sections():
     assert "## Review Summary" in markdown
     assert "## Bug Report" in markdown
     assert "```python" in markdown
+
+
+def test_streamlit_ui_loads_sample_and_analyzes():
+    at = AppTest.from_file("app.py").run(timeout=15)
+    assert not at.exception
+
+    sample_btn = next(b for b in at.sidebar.button if "Load Sample Buggy Snippet" in b.label)
+    sample_btn.click().run(timeout=15)
+
+    analyze_btn = next(b for b in at.button if "Analyze Code" in b.label)
+    analyze_btn.click().run(timeout=15)
+    assert not at.exception
+    assert any("Review complete" in s.value for s in at.success)

@@ -1,97 +1,46 @@
-# 🔍 Code Reviewer AI
+# Code Reviewer AI
 
-![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white)
-![Streamlit](https://img.shields.io/badge/Streamlit-App-FF4B4B?style=flat-square&logo=streamlit&logoColor=white)
-![OpenAI](https://img.shields.io/badge/OpenAI-Optional-412991?style=flat-square&logo=openai&logoColor=white)
-![Pytest](https://img.shields.io/badge/Tests-5_Passed-22C55E?style=flat-square&logo=pytest&logoColor=white)
+A Streamlit tool for pasting or uploading source code (`.py`, `.js`, `.jsx`, `.ts`, `.tsx`, `.java`, `.c`, `.cpp`) to get a quick bug report, a plain-English explanation, and a cleaned-up version of the code.
 
-An intelligent developer utility built with **Python** and **Streamlit** to inspect raw source code, detect bugs and security risks, explain logic in plain English, and output cleaner, refactored code. Works both with **OpenAI LLMs** and in **zero-key local static fallback mode**.
+If you provide an OpenAI API key, it runs an LLM-based review; if not, it falls back to a built-in static rule checker so you can still test and use the app offline.
 
----
+## Screenshots
 
-## 📸 Screenshots
+![Code Reviewer AI Input](images/demo.png)
 
-### Code Input & Review Trigger
-![Code Reviewer AI Interface](images/demo.png)
-
-### Bug Report, Plain-English Explanation & Optimized Code
 ![Code Reviewer AI Output](images/review-result.png)
 
----
+## What's inside
 
-## ✨ Features
+- **Local fallback analyzer + optional OpenAI mode:** Flags common risks like division by zero, `eval()`/`exec()`, and unvalidated inputs even without an API key, or uses `gpt-4o-mini` / `gpt-4o` when `OPENAI_API_KEY` is set.
+- **1-click sample snippet:** Load a buggy Python example from the sidebar to see a review immediately.
+- **Readable output:** Formats the review summary, bug severity list, explanation, and refactored code block cleanly, with a raw JSON view underneath.
 
-- **Multi-Language Support:** Upload or paste `.py`, `.js`, `.jsx`, `.ts`, `.tsx`, `.java`, `.c`, and `.cpp` files.
-- **Dual Analysis Modes:**
-  - **Local Static Fallback Engine:** Detects division-by-zero risks, unsafe `eval()`/`exec()`, unvalidated input/file operations, and edge cases offline without an API key.
-  - **OpenAI Integration:** Optional `OPENAI_API_KEY` (via `.env` or sidebar) for deep AI-powered reviews using `gpt-4o-mini`, `gpt-4o`, or `gpt-4.1-mini`.
-- **1-Click Sample Snippet:** Load a buggy Python snippet from the sidebar to test immediately.
-- **Structured Markdown & JSON Output:** Displays Review Summary, Bug Report with severity & fixes, Plain-English Explanation, and syntax-highlighted Optimized Code.
+## Project layout
 
----
+- `app.py` — Streamlit web app
+- `reviewer.py` — Language detection, static fallback rules, OpenAI integration, and markdown formatting
+- `tests/test_reviewer.py` — Unit tests and Streamlit UI (`AppTest`) checks
+- `requirements.txt` & `.env.example` — Dependencies and optional environment variables
 
-## 📂 Project Structure
+## Running locally
 
-```text
-Code-Reviewer-AI/
-├── app.py                   # Streamlit web interface
-├── reviewer.py              # Language detection, static fallback & LLM review engine
-├── tests/
-│   └── test_reviewer.py     # Automated pytest unit suite
-├── images/
-│   ├── demo.png             # App interface screenshot
-│   └── review-result.png    # Bug report & optimized code screenshot
-├── documentation/
-│   └── Generative AI project 4.pdf
-├── pytest.ini               # Pytest root & testpath configuration
-├── requirements.txt         # Project dependencies
-├── .env.example             # Sample environment variables
-└── README.md                # Documentation
+```bash
+git clone https://github.com/aleezaumer46/Code-Reviewer-AI.git
+cd Code-Reviewer-AI
+python -m venv .venv
+.venv\Scripts\activate   # on macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
 ```
 
----
+Optionally copy `.env.example` to `.env` and add `OPENAI_API_KEY`, or enter it in the sidebar:
 
-## ⚙️ Run Locally
+```bash
+streamlit run app.py
+```
 
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/aleezaumer46/Code-Reviewer-AI.git
-   cd Code-Reviewer-AI
-   ```
-
-2. **Create and activate a virtual environment:**
-   ```powershell
-   python -m venv .venv
-   .venv\Scripts\Activate.ps1
-   ```
-
-3. **Install dependencies:**
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-4. **Optional — configure OpenAI API key:**
-   ```bash
-   copy .env.example .env
-   ```
-   *(If omitted, the app runs automatically in local static fallback mode, or you can enter a key in the sidebar.)*
-
-5. **Start the application:**
-   ```bash
-   streamlit run app.py
-   ```
-
----
-
-## 🧪 Running Tests
+## Tests
 
 ```bash
 pytest -v
 ```
-
----
-
-## 👩‍💻 Author
-
-**Aleeza Umer** — BSAI Student | AI & Machine Learning Enthusiast  
-GitHub: [@aleezaumer46](https://github.com/aleezaumer46)

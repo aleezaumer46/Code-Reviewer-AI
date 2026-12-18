@@ -55,7 +55,10 @@ def test_render_review_markdown_contains_sections():
     assert "```python" in markdown
 
 
-def test_streamlit_ui_analyzes_user_code():
+def test_streamlit_ui_analyzes_user_code(monkeypatch):
+    monkeypatch.setattr("dotenv.load_dotenv", lambda *args, **kwargs: False)
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+
     at = AppTest.from_file("app.py").run(timeout=15)
     assert not at.exception
 

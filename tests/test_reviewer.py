@@ -36,6 +36,7 @@ def test_analyze_code_handles_empty_input():
 
 def test_detect_language_by_extension_and_content():
     assert detect_language("app.ts", "") == "typescript"
+    assert detect_language("Main.java", "") == "java"
     assert detect_language("", "const x = 42;") == "javascript"
 
 

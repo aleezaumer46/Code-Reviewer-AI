@@ -4,9 +4,8 @@ import re
 from typing import Any, Dict, List
 
 try:
-    from openai import AzureOpenAI, OpenAI
+    from openai import OpenAI
 except Exception:  # pragma: no cover - optional dependency during installation
-    AzureOpenAI = None
     OpenAI = None
 
 
@@ -24,6 +23,7 @@ LANGUAGE_BY_EXTENSION = {
 
 
 def detect_language(file_name: str, code: str) -> str:
+    """Infer programming language from the file extension or source patterns."""
     if file_name:
         ext = os.path.splitext(file_name)[1].lower()
         if ext in LANGUAGE_BY_EXTENSION:
@@ -169,11 +169,7 @@ Source code:
     except json.JSONDecodeError:
         pass
 
-    cleaned = content.strip()
-    if cleaned.startswith("```"):
-        cleaned = cleaned.strip("`\n ")
-        if cleaned.lower().startswith("json"):
-            cleaned = cleaned[4:].strip()
+    cleaned = re.sub(r"^```(?:json)?\s*|\s*```$", "", content.strip(), flags=re.IGNORECASE)
 
     try:
         data = json.loads(cleaned)
@@ -190,6 +186,7 @@ def analyze_code(
     api_key: str | None = None,
     model: str | None = None,
 ) -> Dict[str, Any]:
+    """Review source code using OpenAI when configured, or static rules locally."""
     if not code or not code.strip():
         return {
             "summary": "No code was supplied for review.",
@@ -211,6 +208,7 @@ def analyze_code(
 
 
 def render_review_markdown(review: Dict[str, Any]) -> str:
+    """Format a structured review dictionary into syntax-highlighted Markdown."""
     bugs = review.get("bugs", [])
     bug_lines = "\n".join(
         f"- **{item.get('title', 'Issue')}** ({item.get('severity', 'medium').title()}) — {item.get('description', '')}\n  - Fix: {item.get('fix', 'Review and patch the logic.') }"
